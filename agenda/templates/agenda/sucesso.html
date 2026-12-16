@@ -1,0 +1,35 @@
+{% extends "agenda/base.html" %}
+
+{% block title %}Agendamento Confirmado{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 text-center shadow-xl">
+  <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-2xl text-emerald-400">
+    <i data-lucide="circle-check" class="w-7 h-7" aria-hidden="true"></i>
+  </div>
+
+  <h1 class="text-2xl font-bold text-white">Horário Reservado!</h1>
+  <p class="text-slate-400 text-sm mt-1">Seu agendamento foi salvo no sistema.</p>
+
+  <div class="mt-6 bg-slate-950 border border-slate-800 rounded-xl p-4 text-left space-y-2 text-sm">
+    <p><span class="text-slate-400">Cliente:</span> <strong class="text-white">{{ agendamento.cliente_nome }}</strong></p>
+    <p><span class="text-slate-400">Barbeiro:</span> <strong class="text-amber-400">{{ agendamento.barbeiro.nome }}</strong></p>
+    <p><span class="text-slate-400">Serviço:</span> <strong class="text-white">{{ agendamento.servico.nome }}</strong></p>
+    <p><span class="text-slate-400">Data:</span> <strong class="text-white">{{ agendamento.data|date:"d/m/Y" }}</strong></p>
+    <p><span class="text-slate-400">Horário:</span> <strong class="text-white">{{ agendamento.horario_inicio|time:"H:i" }}</strong></p>
+  </div>
+
+  <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+    <a href="{{ link_whatsapp_barbeiro }}" target="_blank" rel="noopener noreferrer"
+      class="inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+      <i data-lucide="message-circle" class="w-4 h-4" aria-hidden="true"></i>
+      <span>Avisar no WhatsApp</span>
+    </a>
+    <a href="{% url 'agendar' %}"
+      class="inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+      <i data-lucide="calendar-plus" class="w-4 h-4" aria-hidden="true"></i>
+      <span>Sair</span>
+    </a>
+  </div>
+</div>
+{% endblock %}

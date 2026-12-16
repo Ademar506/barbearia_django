@@ -1,0 +1,264 @@
+{% extends "agenda/base.html" %}
+
+{% block title %}Agendar Horário - Ibarber{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+<style>
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+</style>
+
+<div class="max-w-5xl mx-auto space-y-12">
+  <section class="relative isolate overflow-hidden rounded-3xl border border-slate-800 bg-slate-900 px-6 py-10 shadow-2xl sm:px-10 sm:py-14 lg:px-14">
+    <div class="absolute inset-0 -z-10 bg-gradient-to-br from-amber-500/10 via-transparent to-slate-950"></div>
+    <div class="absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-amber-400/10 blur-3xl"></div>
+
+    <div class="grid items-center gap-10 lg:grid-cols-[1.2fr_0.8fr]">
+      <div>
+        <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-amber-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+          Ibarber · Agendamento online
+        </p>
+        <h1 class="max-w-xl text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl">
+          Seu próximo visual começa <span class="text-amber-400">aqui.</span>
+        </h1>
+        <p class="mt-5 max-w-lg text-base leading-relaxed text-slate-300 sm:text-lg">
+          Escolha seu barbeiro, encontre um horário livre e reserve seu atendimento sem complicação.
+        </p>
+        <a href="#form-agendamento" class="mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-6 py-3.5 font-bold text-slate-950 shadow-lg shadow-amber-950/30 transition hover:-translate-y-0.5 hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:ring-offset-2 focus:ring-offset-slate-900">
+          <i data-lucide="calendar-check" class="h-5 w-5" aria-hidden="true"></i>
+          Agendar agora
+          <i data-lucide="arrow-down" class="h-4 w-4" aria-hidden="true"></i>
+        </a>
+        <p class="mt-3 text-xs text-slate-500">Leva só alguns instantes para escolher seu horário.</p>
+      </div>
+
+      <div class="relative mx-auto flex aspect-square w-full max-w-xs items-center justify-center sm:max-w-sm">
+        <div class="absolute inset-4 rounded-full border border-amber-400/20"></div>
+        <div class="absolute inset-10 rounded-full border border-slate-700/80"></div>
+        <div class="absolute h-56 w-56 rounded-full bg-amber-400/10 blur-2xl"></div>
+        <div class="relative flex h-44 w-44 flex-col items-center justify-center rounded-[2rem] border border-amber-300/25 bg-slate-950/80 shadow-2xl shadow-amber-950/30 sm:h-52 sm:w-52">
+          <i data-lucide="scissors" class="mb-3 h-12 w-12 text-amber-400" aria-hidden="true"></i>
+          <span class="text-2xl font-black tracking-[0.2em] text-white">IBARBER</span>
+          <span class="mt-2 text-xs uppercase tracking-[0.2em] text-slate-400">Seu estilo. Seu horário.</span>
+        </div>
+        <div class="absolute right-0 top-8 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-200 shadow-xl">
+          <span class="mr-1.5 text-amber-400">✦</span> Atendimento com hora marcada
+        </div>
+        <div class="absolute bottom-8 left-0 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-200 shadow-xl">
+          <span class="mr-1.5 text-emerald-400">●</span> Escolha seu profissional
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 grid gap-3 border-t border-slate-800 pt-6 sm:grid-cols-3">
+      <div class="flex items-center gap-3 text-sm text-slate-300">
+        <i data-lucide="user-round" class="h-5 w-5 shrink-0 text-amber-400" aria-hidden="true"></i>
+        Selecione seu barbeiro
+      </div>
+      <div class="flex items-center gap-3 text-sm text-slate-300">
+        <i data-lucide="sparkles" class="h-5 w-5 shrink-0 text-amber-400" aria-hidden="true"></i>
+        Escolha o serviço
+      </div>
+      <div class="flex items-center gap-3 text-sm text-slate-300">
+        <i data-lucide="clock-3" class="h-5 w-5 shrink-0 text-amber-400" aria-hidden="true"></i>
+        Reserve o melhor horário
+      </div>
+    </div>
+  </section>
+
+  <div id="form-agendamento" class="mx-auto max-w-2xl scroll-mt-8">
+    <div class="mb-6">
+      <p class="text-sm font-bold uppercase tracking-[0.15em] text-amber-400">Vamos marcar?</p>
+      <h2 class="mt-1 text-2xl font-bold text-white sm:text-3xl">Reserve seu horário</h2>
+      <p class="mt-1 text-sm text-slate-400">Escolha o profissional, o serviço e veja os horários livres.</p>
+    </div>
+
+    {% if expediente_encerrado %}
+      <div class="mb-5 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm" role="status">
+        O expediente de hoje já terminou. Escolha o próximo dia disponível para fazer seu agendamento.
+      </div>
+    {% endif %}
+
+    {% if erro %}
+      <div class="mb-5 p-4 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-sm">
+        {{ erro }}
+      </div>
+    {% endif %}
+
+    <form method="post" id="formulario-agendamento" class="space-y-6 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      {% csrf_token %}
+
+      <!-- 1. Barbeiro -->
+      <div>
+        <label for="id_barbeiro" class="block text-sm font-semibold text-amber-400 mb-2">
+          1. Escolha o Barbeiro
+        </label>
+        <select id="id_barbeiro" name="barbeiro" required
+          class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-slate-100 focus:outline-none focus:border-amber-400">
+          <option value="">Selecione um profissional...</option>
+          {% for barbeiro in barbeiros %}
+            <option value="{{ barbeiro.id }}">
+              {{ barbeiro.nome }}{% if barbeiro.especialidade %} — {{ barbeiro.especialidade }}{% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- 2. Serviço -->
+      <div>
+        <label for="id_servico" class="block text-sm font-semibold text-amber-400 mb-2">
+          2. Escolha o Serviço
+        </label>
+        <select id="id_servico" name="servico" required
+          class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-slate-100 focus:outline-none focus:border-amber-400">
+          <option value="">Selecione um serviço...</option>
+          {% for servico in servicos %}
+            <option value="{{ servico.id }}" data-duracao="{{ servico.duracao_minutos }}">
+              {{ servico.nome }} — R$ {{ servico.preco }} ({{ servico.duracao_minutos }} min)
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- 3. Data (abre calendário ao clicar) -->
+      <div>
+        <label for="id_data" class="block text-sm font-semibold text-amber-400 mb-2">
+          3. Escolha a Data
+        </label>
+        <input type="text" id="id_data" name="data" placeholder="Clique para escolher a data..." required
+          class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-slate-100 focus:outline-none focus:border-amber-400 cursor-pointer" />
+      </div>
+
+      <!-- 4. Horários disponíveis -->
+      <div>
+        <label class="block text-sm font-semibold text-amber-400 mb-2">
+          4. Horários Disponíveis
+        </label>
+        <input type="hidden" name="horario" id="id_horario" required />
+        <div id="grade-horarios" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+          <p class="col-span-full text-sm text-slate-400 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+            Selecione o barbeiro e o serviço para carregar os horários livres.
+          </p>
+        </div>
+      </div>
+
+      <!-- 5. Dados do Cliente -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-800">
+        <div>
+          <label for="id_cliente_nome" class="block text-sm font-medium text-slate-300 mb-1.5">
+            Seu Nome
+          </label>
+          <input type="text" id="id_cliente_nome" name="cliente_nome" placeholder="Ex: João Silva" required
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <div>
+          <label for="id_cliente_whatsapp" class="block text-sm font-medium text-slate-300 mb-1.5">
+            Seu WhatsApp (com DDD)
+          </label>
+          <input type="text" id="id_cliente_whatsapp" name="cliente_whatsapp" placeholder="Ex: 88999999999" required
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400" />
+        </div>
+      </div>
+
+      <button type="submit"
+        class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-base shadow-lg transition cursor-pointer">
+        <i data-lucide="calendar-check" class="w-5 h-5" aria-hidden="true"></i>
+        <span>Confirmar Agendamento</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const selectBarbeiro = document.getElementById("id_barbeiro");
+  const selectServico = document.getElementById("id_servico");
+  const inputData = document.getElementById("id_data");
+  const inputHorario = document.getElementById("id_horario");
+  const gradeHorarios = document.getElementById("grade-horarios");
+
+  flatpickr("#id_data", {
+    locale: "pt",
+    dateFormat: "Y-m-d",
+    altInput: true,
+    altFormat: "d/m/Y",
+    altInputClass: "w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-slate-100 focus:outline-none focus:border-amber-400 cursor-pointer",
+    minDate: "today",
+    defaultDate: "{{ hoje_str }}",
+    disableMobile: true,
+    disable: [
+      function(date) {
+        return date.getDay() === 0;
+      }
+    ],
+    onChange: function() {
+      carregarHorarios();
+    }
+  });
+
+  async function carregarHorarios() {
+    const barbeiroId = selectBarbeiro.value;
+    const servicoId = selectServico.value;
+    const dataVal = inputData.value;
+    inputHorario.value = "";
+
+    if (!barbeiroId || !servicoId || !dataVal) {
+      gradeHorarios.innerHTML = `
+        <p class="col-span-full text-sm text-slate-400 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          Selecione o barbeiro, o serviço e a data para ver os horários livres.
+        </p>`;
+      return;
+    }
+
+    gradeHorarios.innerHTML = `
+      <p class="col-span-full text-sm text-amber-300 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+        Buscando horários disponíveis...
+      </p>`;
+
+    const url = `{% url 'api_horarios' %}?barbeiro_id=${encodeURIComponent(barbeiroId)}&servico_id=${encodeURIComponent(servicoId)}&data=${encodeURIComponent(dataVal)}`;
+    const resp = await fetch(url);
+    const data = await resp.json();
+
+    if (!data.horarios || data.horarios.length === 0) {
+      gradeHorarios.innerHTML = `
+        <p class="col-span-full text-sm text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+          Nenhum horário disponível para essa combinação. Tente outra data ou profissional.
+        </p>`;
+      return;
+    }
+
+    gradeHorarios.innerHTML = "";
+    data.horarios.forEach((hora) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = hora;
+      btn.className = "py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 hover:border-amber-400 text-slate-200 font-medium text-sm transition cursor-pointer";
+
+      btn.addEventListener("click", () => {
+        gradeHorarios.querySelectorAll("button").forEach((b) => {
+          b.className = "py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 hover:border-amber-400 text-slate-200 font-medium text-sm transition cursor-pointer";
+        });
+        btn.className = "py-2.5 px-3 rounded-xl bg-amber-500 border border-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer";
+        inputHorario.value = hora;
+      });
+
+      gradeHorarios.appendChild(btn);
+    });
+  }
+
+  selectBarbeiro.addEventListener("change", carregarHorarios);
+  selectServico.addEventListener("change", carregarHorarios);
+</script>
+{% endblock %}

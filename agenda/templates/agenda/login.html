@@ -1,0 +1,38 @@
+{% extends "agenda/base.html" %}
+
+{% block title %}Login do Barbeiro{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+  <h1 class="text-2xl font-bold text-white mb-1">Acesso do Barbeiro</h1>
+  <p class="text-slate-400 text-sm mb-6">Entre com seu usuário para consultar e gerenciar a agenda.</p>
+
+  {% if form.errors %}
+    <div class="mb-4 p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-sm">
+      Usuário ou senha inválidos. Tente novamente.
+    </div>
+  {% endif %}
+
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+
+    <div>
+      <label for="id_username" class="block text-sm font-medium text-slate-300 mb-1">Usuário</label>
+      <input type="text" name="username" id="id_username" required autofocus
+        class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400" />
+    </div>
+
+    <div>
+      <label for="id_password" class="block text-sm font-medium text-slate-300 mb-1">Senha</label>
+      <input type="password" name="password" id="id_password" required
+        class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400" />
+    </div>
+
+    <button type="submit"
+      class="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer">
+      <i data-lucide="log-in" class="w-4 h-4" aria-hidden="true"></i>
+      <span>Entrar no Painel</span>
+    </button>
+  </form>
+</div>
+{% endblock %}

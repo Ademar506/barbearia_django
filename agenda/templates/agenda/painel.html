@@ -1,0 +1,167 @@
+{% extends "agenda/base.html" %}
+
+{% block title %}Painel do Barbeiro{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-white">Agenda do Dia</h1>
+      <p class="text-slate-400 text-sm">Exibindo marcações para <strong class="text-amber-400">{{ data_exibicao }}</strong></p>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'painel' %}?data={{ hoje_str }}{% if barbeiro_filtro %}&barbeiro={{ barbeiro_filtro }}{% endif %}"
+        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+        <i data-lucide="calendar-days" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Hoje</span>
+      </a>
+      <a href="{% url 'painel' %}?data={{ amanha_str }}{% if barbeiro_filtro %}&barbeiro={{ barbeiro_filtro }}{% endif %}"
+        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+        <i data-lucide="calendar-arrow-down" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Amanhã</span>
+      </a>
+      <a href="{% url 'cadastros' %}"
+        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-500/40 hover:bg-amber-500/10 text-xs font-semibold text-amber-400 transition">
+        <i data-lucide="settings" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Cadastrar Barbeiros / Serviços</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <form method="get" id="form-filtro-painel" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+    <div>
+      <label for="filtro-data" class="block text-xs font-semibold text-slate-400 mb-1">Data</label>
+      <input type="text" id="filtro-data" name="data" value="{{ data_filtro }}" placeholder="Clique para escolher a data..."
+        class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-400 cursor-pointer" />
+    </div>
+
+    <div>
+      <label for="filtro-barbeiro" class="block text-xs font-semibold text-slate-400 mb-1">Barbeiro</label>
+      <select id="filtro-barbeiro" name="barbeiro"
+        class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+        <option value="">Todos os barbeiros</option>
+        {% for b in barbeiros %}
+          <option value="{{ b.id }}" {% if barbeiro_filtro|stringformat:"s" == b.id|stringformat:"s" %}selected{% endif %}>
+            {{ b.nome }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <button type="submit"
+      class="inline-flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer">
+      <i data-lucide="list-filter" class="w-4 h-4" aria-hidden="true"></i>
+      <span>Filtrar Agenda</span>
+    </button>
+  </form>
+
+  <!-- Resumo -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+      <p class="text-xs uppercase tracking-wider text-slate-400">Atendimentos Ativos no Dia</p>
+      <p class="text-3xl font-bold text-white mt-1">{{ total_clientes }}</p>
+    </div>
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+      <p class="text-xs uppercase tracking-wider text-slate-400">Faturamento Previsto</p>
+      <p class="text-3xl font-bold text-emerald-400 mt-1">R$ {{ faturamento_previsto }}</p>
+    </div>
+  </div>
+
+  <!-- Tabela de Agendamentos -->
+  <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-950/80 border-b border-slate-800 text-xs uppercase text-slate-400">
+          <tr>
+            <th class="py-3.5 px-4">Horário</th>
+            <th class="py-3.5 px-4">Cliente</th>
+            <th class="py-3.5 px-4">Barbeiro</th>
+            <th class="py-3.5 px-4">Serviço</th>
+            <th class="py-3.5 px-4">Status</th>
+            <th class="py-3.5 px-4 text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800">
+          {% for ag in agendamentos %}
+            <tr class="hover:bg-slate-800/40 transition">
+              <td class="py-3.5 px-4 font-semibold text-amber-400 whitespace-nowrap">
+                {{ ag.horario_inicio|time:"H:i" }} - {{ ag.horario_fim|time:"H:i" }}
+              </td>
+              <td class="py-3.5 px-4">
+                <div class="font-medium text-white">{{ ag.cliente_nome }}</div>
+                <div class="text-xs text-slate-400">{{ ag.cliente_whatsapp }}</div>
+              </td>
+              <td class="py-3.5 px-4 text-slate-200">{{ ag.barbeiro.nome }}</td>
+              <td class="py-3.5 px-4 text-slate-200">
+                {{ ag.servico.nome }} <span class="text-slate-400">(R$ {{ ag.servico.preco }})</span>
+              </td>
+              <td class="py-3.5 px-4">
+                {% if ag.status == "confirmado" %}
+                  <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                    Confirmado
+                  </span>
+                {% elif ag.status == "concluido" %}
+                  <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    Concluído
+                  </span>
+                {% else %}
+                  <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                    Cancelado
+                  </span>
+                {% endif %}
+              </td>
+              <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5">
+                <a href="{{ ag.link_whatsapp_cliente }}" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>WhatsApp</span>
+                </a>
+                {% if ag.status != "concluido" %}
+                  <a href="{% url 'alterar_status' ag.id 'concluido' %}"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs transition">
+                    <i data-lucide="circle-check" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    <span>Concluir</span>
+                  </a>
+                {% endif %}
+                {% if ag.status != "cancelado" %}
+                  <a href="{% url 'cancelar_agendamento' ag.id %}"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 text-xs transition">
+                    <i data-lucide="circle-x" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                  </a>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="py-8 px-4 text-center text-slate-400">
+                Nenhum agendamento encontrado para os filtros selecionados.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  flatpickr("#filtro-data", {
+    locale: "pt",
+    dateFormat: "Y-m-d",
+    defaultDate: "{{ data_filtro }}",
+    disableMobile: true,
+    onChange: function() {
+      // Já filtra automaticamente assim que o barbeiro escolhe o dia no calendário
+      document.getElementById("form-filtro-painel").submit();
+    }
+  });
+</script>
+{% endblock %}
